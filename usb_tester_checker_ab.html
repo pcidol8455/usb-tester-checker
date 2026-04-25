@@ -356,6 +356,25 @@
       font-size: 15px;
     }
 
+    .notice-box {
+      border-color: #fed7aa;
+      background: #fff7ed;
+    }
+
+    .notice-box h3 {
+      color: #9a3412;
+    }
+
+    .notice-list {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      padding-left: 18px;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     .judgement {
       color: var(--accent-dark);
       font-size: 18px;
@@ -525,6 +544,15 @@
           <section class="result-box">
             <h3>선택된 핀 목록</h3>
             <div class="selected-pins" id="selectedPins">없음</div>
+          </section>
+
+          <section class="result-box notice-box">
+            <h3>주의사항</h3>
+            <ul class="notice-list">
+              <li>이 도구는 USB 케이블 테스터의 LED 조합을 해석하는 보조 도구입니다.</li>
+              <li>E-marker, 100W/140W/240W, USB4, Thunderbolt 인증 여부는 판정할 수 없습니다.</li>
+              <li>고전력 충전이나 안전이 중요한 용도는 정식 측정 장비로 다시 확인하세요.</li>
+            </ul>
           </section>
         </div>
       </aside>
