@@ -1,0 +1,31 @@
+{
+  "name": "USB \ucf00\uc774\ube14 \ud14c\uc2a4\ud130",
+  "short_name": "USB Tester",
+  "description": "USB \ucf00\uc774\ube14 \ud14c\uc2a4\ud130 \ubcf4\ub4dc\uc758 A/B \ud540 \uc120\ud0dd\uc73c\ub85c \ucf00\uc774\ube14 \uc0c1\ud0dc\ub97c \ud310\uc815\ud558\ub294 \uc624\ud504\ub77c\uc778 \uc6f9\uc571",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#111419",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/usb-tester-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

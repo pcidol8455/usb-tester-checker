@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>USB 케이블 테스터 판정기</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --dark: #111827;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: white;
+      padding: 24px 32px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+
+    header p {
+      margin: 0;
+      color: #dbeafe;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 300px 1fr 380px;
+      gap: 20px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    h3 {
+      margin: 18px 0 10px;
+      font-size: 16px;
+    }
+
+    select,
+    button {
+      font-family: inherit;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 15px;
+      background: white;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .led-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+    }
+
+    .led-btn {
+      border: 2px solid var(--line);
+      background: #f9fafb;
+      color: var(--dark);
+      border-radius: 14px;
+      padding: 16px 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+
+    .led-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--blue);
+    }
+
+    .led-btn.on {
+      background: #fee2e2;
+      border-color: var(--red);
+      color: #991b1b;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12);
+    }
+
+    .action-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      background: #e5e7eb;
+      color: var(--dark);
+      padding: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: #d1d5db;
+    }
+
+    .action-btn.primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .action-btn.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .result-card {
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 2px solid var(--line);
+      background: #f9fafb;
+    }
+
+    .result-card.good {
+      border-color: var(--green);
+      background: #ecfdf5;
+    }
+
+    .result-card.warn {
+      border-color: var(--amber);
+      background: #fffbeb;
+    }
+
+    .result-card.bad {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    ul {
+      padding-left: 20px;
+      line-height: 1.7;
+    }
+
+    .selected-box {
+      min-height: 44px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #f9fafb;
+      line-height: 1.7;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1100px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .led-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>USB 케이블 테스터 판정기</h1>
+    <p>
+      테스터 보드에서 불 들어온 LED 이름을 클릭하면 케이블 종류를 대략 판정합니다.
+      PD 최대 전력, E-marker, USB4/Thunderbolt 여부는 이 테스터만으로 확정할 수 없습니다.
+    </p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. 케이블 타입</h2>
+      <select id="cableType">
+        <option value="cc">USB-C ↔ USB-C</option>
+        <option value="ac">USB-A ↔ USB-C</option>
+        <option value="amicro2">USB-A ↔ Micro-B 2.0</option>
+        <option value="amicro3">USB-A ↔ Micro-B 3.0</option>
+        <option value="lightning">USB-C ↔ Lightning</option>
+        <option value="other">기타 / 직접 판정</option>
+      </select>
+
+      <p class="hint">
+        USB-C ↔ USB-C 케이블은 CC 라인이 있어야 PD 협상 가능성이 있습니다.
+        단, 100W/140W/240W 같은 고전력 지원은 E-marker 확인이 필요합니다.
+      </p>
+
+      <h3>예시 패턴</h3>
+      <div class="button-grid">
+        <button class="action-btn" onclick="loadExample('charge')">충전 전용</button>
+        <button class="action-btn" onclick="loadExample('usb2')">USB 2.0</button>
+        <button class="action-btn" onclick="loadExample('usb3')">USB 3.x</button>
+        <button class="action-btn" onclick="loadExample('full')">풀기능 USB-C</button>
+      </div>
+
+      <h3>작업</h3>
+      <div class="button-grid">
+        <button class="action-btn danger" onclick="clearAll()">전체 초기화</button>
+        <button class="action-btn primary" onclick="copyJson()">JSON 복사</button>
+      </div>
+
+      <p class="small">
+        실제 테스터에서 같은 이름의 LED가 여러 개 켜질 수 있습니다.
+        이 판정기는 이름 기준으로 묶어서 판단합니다.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. 불 들어온 LED 클릭</h2>
+      <div id="ledGrid" class="led-grid"></div>
+
+      <h3>현재 선택된 LED</h3>
+      <div id="selectedList" class="selected-box">없음</div>
+    </section>
+
+    <section>
+      <h2>3. 판정 결과</h2>
+      <div id="result"></div>
+
+      <h3>판정 기준 요약</h3>
+      <ul class="small">
+        <li>GND + VBUS: 전원선 존재</li>
+        <li>D+ + D-: USB 2.0 데이터 가능</li>
+        <li>TX/RX 계열: USB 3.x 슈퍼스피드 가능</li>
+        <li>CC1 또는 CC2: USB-C PD 협상 가능성</li>
+        <li>SBU1/SBU2: Alt Mode 계열 가능성 참고</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const signals = [
+      "GND", "VBUS", "D+", "D-",
+      "CC1", "CC2", "SBU1", "SBU2",
+      "TX1+", "TX1-", "TX2+", "TX2-",
+      "RX1+", "RX1-", "RX2+", "RX2-"
+    ];
+
+    const selected = new Set();
+
+    const ledGrid = document.getElementById("ledGrid");
+    const selectedList = document.getElementById("selectedList");
+    const result = document.getElementById("result");
+    const cableType = document.getElementById("cableType");
+
+    signals.forEach(signal => {
+      const btn = document.createElement("button");
+      btn.className = "led-btn";
+      btn.textContent = signal;
+      btn.dataset.signal = signal;
+      btn.addEventListener("click", () => toggleSignal(signal));
+      ledGrid.appendChild(btn);
+    });
+
+    cableType.addEventListener("change", update);
+
+    function toggleSignal(signal) {
+      if (selected.has(signal)) {
+        selected.delete(signal);
+      } else {
+        selected.add(signal);
+      }
+      update();
+    }
+
+    function setSignals(list) {
+      selected.clear();
+      list.forEach(item => selected.add(item));
+      update();
+    }
+
+    function clearAll() {
+      selected.clear();
+      update();
+    }
+
+    function loadExample(type) {
+      if (type === "charge") {
+        setSignals(["GND", "VBUS"]);
+      }
+
+      if (type === "usb2") {
+        setSignals(["GND", "VBUS", "D+", "D-"]);
+      }
+
+      if (type === "usb3") {
+        setSignals(["GND", "VBUS", "D+", "D-", "TX1+", "TX1-", "RX1+", "RX1-"]);
+      }
+
+      if (type === "full") {
+        setSignals([
+          "GND", "VBUS", "D+", "D-",
+          "CC1", "CC2", "SBU1", "SBU2",
+          "TX1+", "TX1-", "TX2+", "TX2-",
+          "RX1+", "RX1-", "RX2+", "RX2-"
+        ]);
+      }
+    }
+
+    function has(signal) {
+      return selected.has(signal);
+    }
+
+    function countSuperSpeedSignals() {
+      return [
+        "TX1+", "TX1-", "TX2+", "TX2-",
+        "RX1+", "RX1-", "RX2+", "RX2-"
+      ].filter(has).length;
+    }
+
+    function hasCompletePair(a, b) {
+      return has(a) && has(b);
+    }
+
+    function analyzeCable() {
+      const type = cableType.value;
+
+      const hasPower = has("GND") && has("VBUS");
+      const hasUsb2 = has("D+") && has("D-");
+      const hasCC = has("CC1") || has("CC2");
+      const hasBothCC = has("CC1") && has("CC2");
+      const hasSBU = has("SBU1") || has("SBU2");
+      const hasBothSBU = has("SBU1") && has("SBU2");
+
+      const ssCount = countSuperSpeedSignals();
+
+      const completePairs = [
+        hasCompletePair("TX1+", "TX1-"),
+        hasCompletePair("TX2+", "TX2-"),
+        hasCompletePair("RX1+", "RX1-"),
+        hasCompletePair("RX2+", "RX2-")
+      ].filter(Boolean).length;
+
+      const hasSuperSpeed = ssCount >= 2 || completePairs >= 1;
+      const hasManySuperSpeed = ssCount >= 6 || completePairs >= 3;
+
+      const reasons = [];
+      const badges = [];
+      let title = "판정 불가";
+      let level = "warn";
+
+      if (selected.size === 0) {
+        return {
+          title: "LED를 선택하세요",
+          level: "warn",
+          badges: ["대기 중"],
+          reasons: ["테스터에서 불 들어온 LED를 클릭하면 판정이 시작됩니다."]
+        };
+      }
+
+      if (hasPower) {
+        reasons.push("GND와 VBUS가 선택되어 전원선은 연결된 것으로 봅니다.");
+        badges.push("전원선 있음");
+      } else {
+        reasons.push("GND와 VBUS가 모두 선택되지 않았습니다. 전원선 단선 또는 선택 누락 가능성이 있습니다.");
+        badges.push("전원선 확인 필요");
+      }
+
+      if (hasUsb2) {
+        reasons.push("D+와 D-가 모두 있어 USB 2.0 데이터 통신이 가능할 수 있습니다.");
+        badges.push("USB 2.0 가능");
+      }
+
+      if (hasSuperSpeed) {
+        reasons.push("TX/RX 슈퍼스피드 라인이 감지되어 USB 3.0/3.x 데이터 케이블 가능성이 있습니다.");
+        badges.push("USB 3.x 가능");
+      }
+
+      if (hasCC) {
+        reasons.push("CC1 또는 CC2가 있어 USB-C 연결 인식 및 PD 협상 가능성이 있습니다.");
+        badges.push("PD 협상 가능성");
+      }
+
+      if (hasSBU) {
+        reasons.push("SBU 라인이 있어 USB-C Alt Mode 계열 기능 가능성 판단에 참고할 수 있습니다.");
+        badges.push("SBU 있음");
+      }
+
+      if (hasPower && !hasUsb2 && !hasSuperSpeed) {
+        title = "충전 전용 케이블 가능성";
+        level = "warn";
+        reasons.push("D+/D-와 TX/RX가 없으므로 데이터 전송용이 아니라 충전 전용일 가능성이 높습니다.");
+      }
+
+      if (hasPower && hasUsb2 && !hasSuperSpeed) {
+        title = "USB 2.0 데이터 케이블 가능성";
+        level = "good";
+        reasons.push("전원선과 D+/D-가 있으므로 일반적인 USB 2.0 데이터 케이블 패턴입니다.");
+      }
+
+      if (hasPower && hasUsb2 && hasSuperSpeed) {
+        title = "USB 3.0 / USB 3.x 데이터 케이블 가능성";
+        level = "good";
+        reasons.push("USB 2.0 라인과 슈퍼스피드 라인이 함께 있어 USB 3.x급 케이블 가능성이 높습니다.");
+      }
+
+      if (type === "cc" && hasPower && hasUsb2 && hasCC && hasManySuperSpeed && hasBothSBU) {
+        title = "풀기능 USB-C 케이블 가능성 높음";
+        level = "good";
+        reasons.push("USB-C ↔ USB-C에서 전원, USB 2.0, CC, 다수의 TX/RX, SBU가 함께 감지되어 풀기능 케이블 가능성이 높습니다.");
+      }
+
+      if (type === "cc" && !hasCC) {
+        level = "bad";
+        reasons.push("USB-C ↔ USB-C 케이블인데 CC가 없으면 PD 협상이나 정상 인식에 문제가 있을 수 있습니다.");
+        badges.push("CC 확인 필요");
+      }
+
+      if ((has("D+") && !has("D-")) || (!has("D+") && has("D-"))) {
+        level = "bad";
+        title = "단선 또는 비정상 조합 의심";
+        reasons.push("D+와 D- 중 하나만 선택되었습니다. USB 2.0 데이터 라인 단선 또는 선택 오류 가능성이 있습니다.");
+      }
+
+      const txRxSingles = [
+        ["TX1+", "TX1-"],
+        ["TX2+", "TX2-"],
+        ["RX1+", "RX1-"],
+        ["RX2+", "RX2-"]
+      ];
+
+      txRxSingles.forEach(pair => {
+        if (has(pair[0]) !== has(pair[1])) {
+          level = "bad";
+          title = "단선 또는 비정상 조합 의심";
+          reasons.push(`${pair[0]} / ${pair[1]} 쌍 중 하나만 선택되었습니다. 슈퍼스피드 차동쌍 단선 또는 선택 오류 가능성이 있습니다.`);
+        }
+      });
+
+      if (hasCC) {
+        reasons.push("주의: CC가 있다고 해서 100W/140W/240W 지원이 확정되는 것은 아닙니다. E-marker 확인은 별도 PD 테스터가 필요합니다.");
+        badges.push("E-marker 미확인");
+      }
+
+      if (!hasPower && selected.size > 0) {
+        title = "비정상 조합 또는 선택 누락";
+        level = "bad";
+      }
+
+      return { title, level, badges, reasons };
+    }
+
+    function update() {
+      document.querySelectorAll(".led-btn").forEach(btn => {
+        const signal = btn.dataset.signal;
+        btn.classList.toggle("on", selected.has(signal));
+      });
+
+      const selectedArray = Array.from(selected);
+
+      selectedList.textContent = selectedArray.length
+        ? selectedArray.join(", ")
+        : "없음";
+
+      const analysis = analyzeCable();
+
+      result.innerHTML = `
+        <div class="result-card ${analysis.level}">
+          <div class="result-title">${analysis.title}</div>
+          <div class="badge-list">
+            ${analysis.badges.map(badge => `<span class="badge">${badge}</span>`).join("")}
+          </div>
+          <ul>
+            ${analysis.reasons.map(reason => `<li>${reason}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    function copyJson() {
+      const data = {
+        cableType: cableType.options[cableType.selectedIndex].text,
+        selectedSignals: Array.from(selected),
+        analyzedAt: new Date().toISOString()
+      };
+
+      navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+        .then(() => alert("선택 상태 JSON을 클립보드에 복사했습니다."))
+        .catch(() => alert("복사에 실패했습니다. 브라우저 권한을 확인하세요."));
+    }
+
+    update();
+  </script>
+</body>
+</html>
